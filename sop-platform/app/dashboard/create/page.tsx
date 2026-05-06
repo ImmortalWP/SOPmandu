@@ -1,0 +1,64 @@
+import { PenTool, Edit3, CheckCircle } from "lucide-react";
+import Link from "next/link";
+
+const serviceTypes = [
+  { icon: PenTool, title: "SOP Writing", description: "Get a complete SOP written from scratch by our experts.", gradient: "from-brand-500 to-indigo-600", shadow: "shadow-brand-500/20" },
+  { icon: Edit3, title: "SOP Editing", description: "Have your existing SOP refined and polished professionally.", gradient: "from-emerald-500 to-teal-600", shadow: "shadow-emerald-500/20" },
+  { icon: CheckCircle, title: "SOP Review", description: "Get detailed feedback and a scored evaluation of your SOP.", gradient: "from-amber-500 to-orange-600", shadow: "shadow-amber-500/20" },
+];
+
+export default function CreateOrderPage() {
+  return (
+    <div className="space-y-8 max-w-4xl">
+      <div>
+        <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">Create Order</h1>
+        <p className="text-sm text-gray-500 mt-1">Choose a service type to get started.</p>
+      </div>
+
+      {/* Service selection */}
+      <div className="grid sm:grid-cols-3 gap-4">
+        {serviceTypes.map((s) => (
+          <button key={s.title} className={`group text-left bg-white rounded-2xl p-6 border border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-lg ${s.shadow} transition-all duration-300 hover:-translate-y-1`}>
+            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${s.gradient} flex items-center justify-center shadow-lg ${s.shadow} mb-4 group-hover:scale-110 transition-transform`}>
+              <s.icon className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="font-bold text-gray-900 mb-1">{s.title}</h3>
+            <p className="text-xs text-gray-500">{s.description}</p>
+          </button>
+        ))}
+      </div>
+
+      {/* Form */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-6">
+        <h2 className="text-lg font-bold text-gray-900">Order Details</h2>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Target University</label>
+            <input type="text" placeholder="e.g., MIT" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-300 transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Program</label>
+            <input type="text" placeholder="e.g., MS Computer Science" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-300 transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Country</label>
+            <input type="text" placeholder="e.g., United States" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-300 transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Deadline</label>
+            <input type="date" className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-300 transition-all" />
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">Additional Notes</label>
+          <textarea rows={4} placeholder="Tell us more about your background and goals..." className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-300 transition-all resize-none" />
+        </div>
+        <div className="flex justify-end">
+          <button className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 px-6 py-3 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all">
+            Submit Order
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
