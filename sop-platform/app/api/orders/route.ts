@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { dbConnect } from "@/lib/db";
+import { getPriceNPR } from "@/lib/pricing";
 import Order from "@/models/Order";
 
 export async function POST(req: Request) {
@@ -28,13 +29,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // Determine price dynamically or mock it
-    const priceMap: Record<string, number> = {
-      Writing: 9999,
-      Editing: 4999,
-      Review: 2999,
-    };
-    const price = priceMap[serviceType] || 0;
+    // Determine price dynamically
+    const price = getPriceNPR(serviceType);
 
     await dbConnect();
 
@@ -52,7 +48,7 @@ export async function POST(req: Request) {
       deadline: deadline ? new Date(deadline) : undefined,
       notes,
       price,
-      status: "Pending",
+      status: "Pending Payment",
     });
 
     return NextResponse.json(

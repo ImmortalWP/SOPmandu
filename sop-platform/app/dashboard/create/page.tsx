@@ -4,6 +4,7 @@ import { PenTool, Edit3, CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PRICING, getPriceNPR } from "@/lib/pricing";
 
 const serviceTypes = [
   { icon: PenTool, title: "SOP Writing", description: "Get a complete SOP written from scratch by our experts.", gradient: "from-brand-500 to-indigo-600", shadow: "shadow-brand-500/20" },
@@ -23,13 +24,7 @@ export default function CreateOrderPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const prices: Record<string, number> = {
-    Writing: 9999,
-    Editing: 4999,
-    Review: 2999,
-  };
-
-  const currentPrice = prices[serviceType] || 0;
+  const currentPrice = getPriceNPR(serviceType);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +32,7 @@ export default function CreateOrderPage() {
     setError("");
 
     try {
+      // 1. Create the order
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -56,11 +52,24 @@ export default function CreateOrderPage() {
         throw new Error(data.error || "Failed to create order");
       }
 
-      router.push("/dashboard/orders");
-      router.refresh();
+      // 2. Initiate Khalti payment
+      const khaltiRes = await fetch("/api/payment/khalti/initiate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: data.order._id }),
+      });
+
+      const khaltiData = await khaltiRes.json();
+
+      if (!khaltiRes.ok) {
+        throw new Error(khaltiData.error || "Failed to initiate payment");
+      }
+
+      // 3. Redirect to Khalti checkout
+      window.location.href = khaltiData.paymentUrl;
+      
     } catch (err: any) {
       setError(err.message);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -85,7 +94,7 @@ export default function CreateOrderPage() {
             </div>
             <h3 className="font-bold text-gray-900 mb-1">{s.title}</h3>
             <p className="text-xs text-gray-500 mb-4">{s.description}</p>
-            <p className="text-sm font-bold text-brand-600">₹{prices[s.title.replace("SOP ", "")].toLocaleString()}</p>
+            <p className="text-sm font-bold text-brand-600">₹{getPriceNPR(s.title.replace("SOP ", "")).toLocaleString()}</p>
           </button>
         ))}
       </div>
@@ -129,7 +138,7 @@ export default function CreateOrderPage() {
             <p className="text-2xl font-bold text-gray-900">₹{currentPrice.toLocaleString()}</p>
           </div>
           <button type="submit" disabled={isLoading} className="flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 px-8 py-3 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all disabled:opacity-70 disabled:cursor-not-allowed">
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Submit Order"}
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Proceed to Payment"}
           </button>
         </div>
       </form>

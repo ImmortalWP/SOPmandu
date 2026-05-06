@@ -9,8 +9,9 @@ export interface IOrder extends Document {
   deadline?: Date;
   notes?: string;
   serviceType: "Writing" | "Editing" | "Review";
-  status: "Pending" | "In Progress" | "Completed" | "Under Review";
+  status: "Pending Payment" | "Active" | "In Progress" | "Under Review" | "Completed";
   price: number;
+  transactionId?: string;
   assignedWriter?: Types.ObjectId;
   files: string[];
   createdAt: Date;
@@ -54,13 +55,16 @@ const OrderSchema = new Schema<IOrder>(
     },
     status: {
       type: String,
-      enum: ["Pending", "In Progress", "Completed", "Under Review"],
-      default: "Pending",
+      enum: ["Pending Payment", "Active", "In Progress", "Under Review", "Completed", "Pending"], // kept Pending for backward compatibility
+      default: "Pending Payment",
     },
     price: {
       type: Number,
       required: true,
       default: 0,
+    },
+    transactionId: {
+      type: String,
     },
     assignedWriter: {
       type: Schema.Types.ObjectId,
