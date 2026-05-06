@@ -1,12 +1,8 @@
 import { ShoppingCart, Search, Filter } from "lucide-react";
-
-const orders = [
-  { id: "SOP-001", university: "MIT", program: "MS Computer Science", type: "Writing", status: "In Progress", price: "₹9,999", date: "May 3, 2026" },
-  { id: "SOP-002", university: "Stanford", program: "MS AI", type: "Writing", status: "Completed", price: "₹9,999", date: "Apr 28, 2026" },
-  { id: "SOP-003", university: "Oxford", program: "MBA", type: "Editing", status: "Under Review", price: "₹4,999", date: "Apr 25, 2026" },
-  { id: "SOP-004", university: "ETH Zurich", program: "MS Data Science", type: "Writing", status: "Completed", price: "₹9,999", date: "Apr 20, 2026" },
-  { id: "SOP-005", university: "Cambridge", program: "MPhil Economics", type: "Review", status: "Completed", price: "₹2,999", date: "Apr 15, 2026" },
-];
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+import { dbConnect } from "@/lib/db";
+import Order from "@/models/Order";
 
 const statusColor: Record<string, string> = {
   "In Progress": "bg-amber-50 text-amber-700 border border-amber-200",
@@ -14,7 +10,21 @@ const statusColor: Record<string, string> = {
   "Under Review": "bg-brand-50 text-brand-700 border border-brand-200",
 };
 
-export default function OrdersPage() {
+export default async function OrdersPage() {
+  const session = await getServerSession(authOptions);
+  let orders: any[] = [];
+
+  if (session?.user) {
+    await dbConnect();
+    const { role, id } = session.user as any;
+    
+    let filter = {};
+    if (role === "user") filter = { user: id };
+    else if (role === "writer") filter = { assignedWriter: id };
+    
+    orders = await Order.find(filter).sort({ createdAt: -1 }).lean();
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -47,31 +57,39 @@ export default function OrdersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {orders.map((o) => (
-                <tr key={o.id} className="hover:bg-gray-50/50 transition-colors cursor-pointer">
+              {orders.map((o: any) => (
+                <tr key={o._id.toString()} className="hover:bg-gray-50/50 transition-colors cursor-pointer">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-lg bg-brand-50 flex items-center justify-center">
                         <ShoppingCart className="w-4 h-4 text-brand-600" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">{o.id}</p>
+                        <p className="font-medium text-gray-900">{o.title}</p>
                         <p className="text-xs text-gray-400 sm:hidden">{o.program}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <p className="text-gray-900">{o.university}</p>
+                    <p className="text-gray-900">{o.targetUniversity}</p>
                     <p className="text-xs text-gray-400 hidden sm:block">{o.program}</p>
                   </td>
-                  <td className="px-6 py-4 text-gray-600 hidden md:table-cell">{o.type}</td>
+                  <td className="px-6 py-4 text-gray-600 hidden md:table-cell">{o.serviceType}</td>
                   <td className="px-6 py-4">
-                    <span className={`inline-flex px-2.5 py-1 rounded-lg text-xs font-medium ${statusColor[o.status]}`}>{o.status}</span>
+                    <span className={`inline-flex px-2.5 py-1 rounded-lg text-xs font-medium ${statusColor[o.status] || "bg-gray-50 text-gray-700 border border-gray-200"}`}>{o.status}</span>
                   </td>
-                  <td className="px-6 py-4 font-medium text-gray-900 hidden lg:table-cell">{o.price}</td>
-                  <td className="px-6 py-4 text-gray-500 hidden sm:table-cell">{o.date}</td>
+                  <td className="px-6 py-4 font-medium text-gray-900 hidden lg:table-cell">₹{o.price.toLocaleString()}</td>
+                  <td className="px-6 py-4 text-gray-500 hidden sm:table-cell">{new Date(o.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}
+              
+              {orders.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                    No orders found. Create your first SOP order to get started!
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
