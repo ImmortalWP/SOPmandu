@@ -1,8 +1,12 @@
 "use client";
 
 import { Menu, Bell, Search } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
+  const { data: session } = useSession();
+  const initial = session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "U";
+
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-xl border-b border-gray-100 flex items-center px-4 sm:px-6 gap-4">
       {/* Mobile menu button */}
@@ -31,7 +35,7 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
 
         {/* Avatar */}
         <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-sm font-bold shadow-md shadow-brand-500/20 cursor-pointer">
-          U
+          {initial}
         </div>
       </div>
     </header>

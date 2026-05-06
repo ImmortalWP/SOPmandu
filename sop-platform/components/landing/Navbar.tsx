@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { Menu, X, FileText } from "lucide-react";
 
 const navLinks = [
@@ -13,6 +14,7 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: session, status } = useSession();
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
@@ -43,18 +45,29 @@ export default function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-sm font-medium text-gray-700 hover:text-brand-600 transition-colors px-4 py-2"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/dashboard"
-              className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 px-5 py-2.5 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all"
-            >
-              Get Started
-            </Link>
+            {status === "loading" ? null : session ? (
+              <Link
+                href="/dashboard"
+                className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 px-5 py-2.5 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-gray-700 hover:text-brand-600 transition-colors px-4 py-2"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 px-5 py-2.5 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile toggle */}
@@ -82,18 +95,29 @@ export default function Navbar() {
               </a>
             ))}
             <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
-              <Link
-                href="/dashboard"
-                className="text-sm font-medium text-gray-700 py-2"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/dashboard"
-                className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-2.5 rounded-xl text-center shadow-lg shadow-brand-500/25"
-              >
-                Get Started
-              </Link>
+              {status === "loading" ? null : session ? (
+                <Link
+                  href="/dashboard"
+                  className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-2.5 rounded-xl text-center shadow-lg shadow-brand-500/25"
+                >
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="text-sm font-medium text-gray-700 py-2 text-center border border-gray-200 rounded-xl"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-2.5 rounded-xl text-center shadow-lg shadow-brand-500/25"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
