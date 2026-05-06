@@ -80,6 +80,10 @@ export async function PATCH(
       order.status = body.status;
     }
 
+    if (session.user.role === "admin" && body.assignedWriter !== undefined) {
+      order.assignedWriter = body.assignedWriter || null;
+    }
+
     await order.save();
 
     return NextResponse.json({ message: "Order updated successfully", order });

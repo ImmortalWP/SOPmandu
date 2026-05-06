@@ -5,15 +5,37 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, ShoppingCart, PlusCircle, User, FileText, LogOut, ChevronLeft } from "lucide-react";
 import { signOut } from "next-auth/react";
 
-const links = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Orders", href: "/dashboard/orders", icon: ShoppingCart },
-  { label: "Create Order", href: "/dashboard/create", icon: PlusCircle },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
+import { useSession } from "next-auth/react";
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const role = (session?.user as any)?.role || "user";
+
+  const getLinks = () => {
+    if (role === "admin") {
+      return [
+        { label: "Admin Panel", href: "/admin", icon: LayoutDashboard },
+        { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+        { label: "Profile", href: "/dashboard/profile", icon: User },
+      ];
+    }
+    if (role === "writer") {
+      return [
+        { label: "Writer Tasks", href: "/writer", icon: LayoutDashboard },
+        { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+        { label: "Profile", href: "/dashboard/profile", icon: User },
+      ];
+    }
+    return [
+      { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Orders", href: "/dashboard/orders", icon: ShoppingCart },
+      { label: "Create Order", href: "/dashboard/create", icon: PlusCircle },
+      { label: "Profile", href: "/dashboard/profile", icon: User },
+    ];
+  };
+
+  const links = getLinks();
 
   return (
     <>
