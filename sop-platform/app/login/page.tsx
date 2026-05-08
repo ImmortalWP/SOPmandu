@@ -34,6 +34,7 @@ function LoginForm() {
         setError(res.error);
       } else {
         router.push(callbackUrl);
+        router.refresh();
       }
     } catch (err) {
       setError("An unexpected error occurred. Please try again.");
